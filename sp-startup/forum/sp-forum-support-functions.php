@@ -408,9 +408,9 @@ function sp_setup_title($title, $sep) {
 
 	if (!empty($forumslug) && !empty(SP()->rewrites->pageData['forumname']) && $forumslug != 'all' && $sfseo['sfseo_forum'] && (!$sfseo['sfseo_noforum'] || SP()->rewrites->pageData['pageview'] != 'topic')) {
 		if (!empty($topicslug) && $sfseo['sfseo_topic']) {
-			$title = SP()->rewrites->pageData['forumname'].$sep.$title;
+			$title = esc_html(SP()->rewrites->pageData['forumname']).$sep.$title;
 		} else {
-			$title = SP()->rewrites->pageData['forumname'].$page.$sep.$title;
+			$title = esc_html(SP()->rewrites->pageData['forumname']).$page.$sep.$title;
 		}
 	}
 

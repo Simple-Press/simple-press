@@ -111,7 +111,7 @@ class spcRewrites {
 	 * @return void
 	 */
 	public function page_vars() {
-		global $wp_rewrite;
+		global $wp_rewrite, $wpdb;
 
 		# load query vars
 		if (isset(SP()->core->forumData['queryvarsdone']) && SP()->core->forumData['queryvarsdone']) return;
@@ -169,7 +169,7 @@ class spcRewrites {
 					$query->type   = 'var';
 					$query->table  = SPFORUMS;
 					$query->fields = 'forum_id';
-					$query->where  = "forum_slug='$slug'";
+					$query->where  = $wpdb->prepare('forum_slug=%s', $slug);
 					$fid           = SP()->DB->select($query);
 					if (!empty($fid)) {
 						# last slug is forum
@@ -270,10 +270,12 @@ class spcRewrites {
 	 * @return void
 	 */
 	private function support_vars() {
+		global $wpdb;
+
 		# Populate the rest of pageData
 		if (empty(SP()->rewrites->pageData['page'])) SP()->rewrites->pageData['page'] = 1;
 		if (!empty(SP()->rewrites->pageData['forumslug']) && SP()->rewrites->pageData['forumslug'] != 'all') {
-			$record = SP()->DB->table(SPFORUMS, "forum_slug='".SP()->rewrites->pageData['forumslug']."'", 'row');
+			$record = SP()->DB->table(SPFORUMS, $wpdb->prepare('forum_slug=%s', SP()->rewrites->pageData['forumslug']), 'row');
 			if ($record) {
 				SP()->rewrites->pageData['groupid'] = $record->group_id;
 				SP()->rewrites->pageData['forumid'] = $record->forum_id;
@@ -306,7 +308,7 @@ class spcRewrites {
 		}
 
 		if (!empty(SP()->rewrites->pageData['topicslug'])) {
-			$record = SP()->DB->table(SPTOPICS, "topic_slug='".SP()->rewrites->pageData['topicslug']."'", 'row');
+			$record = SP()->DB->table(SPTOPICS, $wpdb->prepare('topic_slug=%s', SP()->rewrites->pageData['topicslug']), 'row');
 			if ($record) {
 				SP()->rewrites->pageData['topicid'] = $record->topic_id;
 				if (empty(SP()->rewrites->pageData['topicid'])) SP()->rewrites->pageData['topicid'] = 0;
@@ -394,7 +396,7 @@ class spcRewrites {
 	 * @return void
 	 */
 	private function default_support_vars($stuff) {
-		global $current_user;
+		global $current_user, $wpdb;
 
 		# special forum page check
 		if (!empty($stuff[1])) {
@@ -481,7 +483,7 @@ class spcRewrites {
 						$query->type   = 'var';
 						$query->table  = SPFORUMS;
 						$query->fields = 'forum_id';
-						$query->where  = "forum_slug='$slug'";
+						$query->where  = $wpdb->prepare('forum_slug=%s', $slug);
 						$fid           = SP()->DB->select($query);
 						if (!empty($fid)) {
 							# last slug is forum
